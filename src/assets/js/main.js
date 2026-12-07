@@ -106,9 +106,21 @@
     const label = btn.innerHTML;
     btn.textContent = 'Sending…';
     try {
-      fd.append('_subject', `Enrollment inquiry — ${fd.get('child_name') || 'new scholar'}`);
-      const res = await fetch(cfg.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(String(res.status));
+      const subject = `Enrollment inquiry — ${fd.get('child_name') || 'new scholar'} (${fd.get('grade') || 'grade'})`;
+      let res;
+      if (cfg.w3k) {
+        // Web3Forms: send one JSON object; checkbox groups are joined so no choice is lost
+        const data = {};
+        for (const [k, v] of fd.entries()) { if (k === 'company') continue; data[k] = data[k] ? `${data[k]}, ${v}` : v; }
+        Object.assign(data, { access_key: cfg.w3k, subject, from_name: 'Gifted Minds Scholars website', botcheck: '' });
+        res = await fetch(cfg.endpoint, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'application/json', Accept: 'application/json' } });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || out.success === false) throw new Error(out.message || String(res.status));
+      } else {
+        fd.append('_subject', subject);
+        res = await fetch(cfg.endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+      }
       form.reset();
       show('ok', 'Thank you! Your inquiry has been received. Mrs. Bonnick will contact you about scheduling and availability.');
     } catch (err) {

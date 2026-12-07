@@ -52,6 +52,8 @@
       "label": "3:30 PM – 7:30 PM"
     }
   ],
+  "web3formsKey": "",
+  "_web3formsKeyHelp": "Paste the Web3Forms access key here (created at web3forms.com with the email that should receive inquiries). When set, the enrollment form sends inquiries straight to that inbox and the visitor never sees an email address.",
   "formEndpoint": "",
   "_formEndpointHelp": "Paste a Formspree / Web3Forms / Basin endpoint URL here to receive enrollment inquiries by email. Left empty, the form opens the visitor's email app with everything filled in, addressed to the email above.",
   "googleVerification": "",

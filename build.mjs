@@ -345,7 +345,7 @@ copyFileSync(join(OUT, 'assets/js/main.js'), join(OUT, `assets/js/main.${JS_HASH
 copyFileSync(join(OUT, 'assets/js/scholar.js'), join(OUT, `assets/js/scholar.${SZ_HASH}.js`));
 
 // form config for the browser
-write(join(OUT, 'config.js'), `window.GMS=${JSON.stringify({ em: Buffer.from(C.email.split('').reverse().join('')).toString('base64'), endpoint: C.formEndpoint || '' })};`);
+write(join(OUT, 'config.js'), `window.GMS=${JSON.stringify({ em: Buffer.from(C.email.split('').reverse().join('')).toString('base64'), endpoint: C.web3formsKey ? 'https://api.web3forms.com/submit' : (C.formEndpoint || ''), w3k: C.web3formsKey || '' })};`);
 
 // sitemap (with image entries)
 const indexable = pages.filter((p) => !p.noindex).sort((a, b) => (b.priority || 0.5) - (a.priority || 0.5));
