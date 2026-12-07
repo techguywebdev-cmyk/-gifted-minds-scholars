@@ -1,6 +1,14 @@
 (() => {
   const d = document;
 
+  // Protected email: the address is never in the HTML (stops scraper bots); it is decoded here for real visitors
+  const emAddr = (() => { try { return atob((window.GMS || {}).em || '').split('').reverse().join(''); } catch { return ''; } })();
+  if (emAddr) d.querySelectorAll('[data-em]').forEach((a) => {
+    a.href = `mailto:${emAddr}`;
+    a.querySelectorAll('[data-em-show]').forEach((s) => { s.textContent = emAddr; });
+    if (a.matches('[data-em-show]')) a.textContent = emAddr;
+  });
+
   // Sticky header shadow
   const header = d.querySelector('[data-header]');
   const onScroll = () => header && header.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -89,7 +97,7 @@
 
     if (!cfg.endpoint) {
       const subject = `Enrollment inquiry — ${fd.get('child_name') || 'new scholar'} (${fd.get('grade') || 'grade'})`;
-      window.location.href = `mailto:${cfg.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(toText(fd))}`;
+      window.location.href = `mailto:${emAddr}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(toText(fd))}`;
       show('ok', 'Your email app should open with your inquiry filled in — just press send. If it didn\'t open, please call or email us directly.');
       return;
     }
@@ -104,7 +112,7 @@
       form.reset();
       show('ok', 'Thank you! Your inquiry has been received. Mrs. Bonnick will contact you about scheduling and availability.');
     } catch (err) {
-      show('err', `Sorry, something went wrong sending your inquiry. Please call ${'(770) 648-3356'} or email ${cfg.email}.`);
+      show('err', `Sorry, something went wrong sending your inquiry. Please call ${'(770) 648-3356'} or email ${emAddr}.`);
     } finally {
       btn.disabled = false;
       btn.innerHTML = label;

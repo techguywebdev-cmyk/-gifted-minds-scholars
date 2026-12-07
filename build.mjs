@@ -24,7 +24,9 @@ const write = (p, s) => { mkdirSync(dirname(p), { recursive: true }); writeFileS
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = (s) => s
   .replace(/\{\{siteUrl\}\}/g, SITE)
-  .replace(/\{\{email\}\}/g, C.email)
+  // email is never written into HTML: [data-em] links are filled in by main.js from an encoded value
+  .replace(/href="mailto:\{\{email\}\}"/g, 'href="/contact/" data-em')
+  .replace(/\{\{email\}\}/g, '<span data-em-show>Email us</span>')
   .replace(/\{\{phone\}\}/g, C.phone)
   .replace(/\{\{phoneE164\}\}/g, C.phoneE164)
   .replace(/\{\{years\}\}/g, String(C.yearsExperience))
@@ -50,7 +52,6 @@ const org = () => ({
   url: `${SITE}/`,
   logo: `${SITE}/assets/img/logo-mark.png`,
   image: `${SITE}/assets/img/og-image.png`,
-  email: C.email,
   telephone: C.phoneE164,
   priceRange: '$$',
   address: { '@type': 'PostalAddress', addressLocality: C.city, addressRegion: C.region, addressCountry: C.country },
@@ -279,7 +280,7 @@ ${body}
       <address class="footer-contact">
         <span><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>${C.city}, ${C.regionName} &amp; online</span>
         <a href="tel:${C.phoneE164}"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>${C.phone}</a>
-        <a href="mailto:${C.email}"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>${C.email}</a>
+        <a href="/contact/" data-em><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span data-em-show>Email us</span></a>
       </address>
     </div>
     <div>
@@ -344,7 +345,7 @@ copyFileSync(join(OUT, 'assets/js/main.js'), join(OUT, `assets/js/main.${JS_HASH
 copyFileSync(join(OUT, 'assets/js/scholar.js'), join(OUT, `assets/js/scholar.${SZ_HASH}.js`));
 
 // form config for the browser
-write(join(OUT, 'config.js'), `window.GMS=${JSON.stringify({ email: C.email, endpoint: C.formEndpoint || '' })};`);
+write(join(OUT, 'config.js'), `window.GMS=${JSON.stringify({ em: Buffer.from(C.email.split('').reverse().join('')).toString('base64'), endpoint: C.formEndpoint || '' })};`);
 
 // sitemap (with image entries)
 const indexable = pages.filter((p) => !p.noindex).sort((a, b) => (b.priority || 0.5) - (a.priority || 0.5));

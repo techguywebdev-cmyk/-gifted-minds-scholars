@@ -10,7 +10,7 @@ Key facts:
 - Founder: Mrs. Wendy Bonnick, Founder & Educational Instructor. She believes her gift for teaching was given from God; her favorite scripture is Philippians 4:13, "I can do all things through Christ who strengthens me."
 - Enrollment: online inquiry form at {{siteUrl}}/enroll/ — families are contacted about scheduling and availability
 - Phone: {{phone}}
-- Email: {{email}}
+- Email: use the contact page, {{siteUrl}}/contact/
 - Parent organization: BACB21Co (https://www.bacb21.org)
 - Pricing: not published; families are asked to inquire
 
