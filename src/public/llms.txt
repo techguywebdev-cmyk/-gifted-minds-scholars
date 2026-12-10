@@ -23,7 +23,7 @@ Key facts:
 - [Academic Support & Enrichment]({{siteUrl}}/programs/academic-support/): individualized, multisensory, differentiated support; dyslexia, ADHD and learning differences; enrichment
 - [About Mrs. Wendy Bonnick]({{siteUrl}}/about/): founder background and philosophy
 - [FAQ]({{siteUrl}}/faq/): common parent questions with direct answers
-- [Enroll]({{siteUrl}}/enroll/): enrollment inquiry form
+- [Enroll]({{siteUrl}}/enroll/): enrollment inquiry form, plus fillable PDF forms: Tutoring Registration Form ({{siteUrl}}/forms/gms-tutoring-registration-form.pdf) and Enrollment & Academic Screening Form ({{siteUrl}}/forms/gms-enrollment-screening-packet.pdf)
 - [Contact]({{siteUrl}}/contact/): phone, email, location and hours
 - [Brian A.C. Bonnick Scholarship]({{siteUrl}}/scholarship/): one-time $1,000 award for tuition, books or educational expenses; elementary through college; open Dec 15, 2026, deadline Apr 1, 2027; apply at https://www.bacb21.org/scholarship/
 - [BACB21]({{siteUrl}}/bacb21/): parent organization BACB21Co, created by Wendy Bonnick to carry on the legacy of her late son, Brian A.C. Bonnick (2000–2021), founder of the Perfectly Stated apparel brand; funds sponsor less fortunate children with books, lunch and tuition
