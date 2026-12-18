@@ -1,6 +1,43 @@
 (() => {
   const d = document;
 
+  // ---------- cookie notice & consent ----------
+  // Essential storage only by default. Analytics (if a GA4 ID is ever configured) loads only after "Accept".
+  const CK = 'gms-cookie-consent';
+  const cfgC = window.GMS || {};
+  const getC = () => { try { return JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) { return null; } };
+  const setC = (v) => { try { localStorage.setItem(CK, JSON.stringify({ v, t: new Date().toISOString() })); } catch (e) { /* storage blocked */ } };
+  let gaOn = false;
+  const loadGA = () => {
+    if (gaOn || !cfgC.ga) return; gaOn = true;
+    const s = d.createElement('script'); s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${cfgC.ga}`; d.head.appendChild(s);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', cfgC.ga, { anonymize_ip: true });
+  };
+  const hideNotice = (el) => { el.classList.remove('is-in'); setTimeout(() => el.remove(), 350); };
+  const showNotice = () => {
+    if (d.querySelector('.cookie-notice')) return;
+    const n = d.createElement('div');
+    n.className = 'cookie-notice'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-live', 'polite'); n.setAttribute('aria-label', 'Cookie notice');
+    n.innerHTML = cfgC.ga
+      ? `<p><strong>We value your privacy.</strong> We use essential storage to run this site and, with your permission, analytics cookies to see how visitors use it. <a href="/privacy/">Privacy &amp; Cookies</a></p>
+         <div class="cookie-actions"><button class="btn btn-ghost btn-sm" type="button" data-ck="declined">Decline</button><button class="btn btn-gold btn-sm" type="button" data-ck="accepted">Accept</button></div>`
+      : `<p><strong>We value your privacy.</strong> This site uses no tracking or advertising cookies, only essential browser storage to remember your settings and Scholar Zone progress on this device. <a href="/privacy/">Privacy &amp; Cookies</a></p>
+         <div class="cookie-actions"><button class="btn btn-gold btn-sm" type="button" data-ck="essential">Got it</button></div>`;
+    d.body.appendChild(n);
+    requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('is-in')));
+    n.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ck]'); if (!b) return;
+      const v = b.dataset.ck; setC(v); if (v === 'accepted') loadGA();
+      hideNotice(n);
+    });
+  };
+  const choice = getC();
+  if (choice && choice.v === 'accepted') loadGA();
+  // ask again if analytics was switched on after someone only saw the essential-only notice
+  if (!choice || (cfgC.ga && choice.v === 'essential')) setTimeout(showNotice, 900);
+  d.addEventListener('click', (e) => { if (e.target.closest('[data-cookie-settings]')) { e.preventDefault(); showNotice(); } });
+
   // Protected email: the address is never in the HTML (stops scraper bots); it is decoded here for real visitors
   const emAddr = (() => { try { return atob((window.GMS || {}).em || '').split('').reverse().join(''); } catch { return ''; } })();
   if (emAddr) d.querySelectorAll('[data-em]').forEach((a) => {

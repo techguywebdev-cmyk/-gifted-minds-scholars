@@ -222,9 +222,7 @@ function layout(m, body) {
 <link rel="preload" href="/assets/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/styles.${CSS_HASH}.css">
 ${m.preload || ''}
-<script type="application/ld+json">${schemaFor(m, body)}</script>${C.ga4Id ? `
-<script async src="https://www.googletagmanager.com/gtag/js?id=${C.ga4Id}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${C.ga4Id}');</script>` : ''}
+<script type="application/ld+json">${schemaFor(m, body)}</script>
 </head>
 <body class="page-${m.type || 'page'}">
 ${sprite}
@@ -291,7 +289,7 @@ ${body}
   </div>
   <div class="wrap footer-base">
     <p>© <span data-year>${new Date().getFullYear()}</span> Gifted Minds Scholars · An educational tutoring program of <a href="${C.parentOrg.url}" rel="noopener">BACB21Co</a></p>
-    <ul class="footer-mini"><li><a href="/about/">About</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/enroll/">Enroll</a></li><li><a href="/contact/">Contact</a></li></ul>
+    <ul class="footer-mini"><li><a href="/about/">About</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/enroll/">Enroll</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy &amp; Cookies</a></li><li><button class="linklike" type="button" data-cookie-settings>Cookie settings</button></li></ul>
   </div>
 </footer>
 ${['enroll', 'scholars'].includes(m.type) ? '' : `<div class="mobile-cta" aria-label="Quick actions"><a class="btn btn-ghost btn-sm" href="tel:${C.phoneE164}"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg>Call</a><a class="btn btn-gold btn-sm" href="/enroll/">Enroll Now</a></div>`}
@@ -345,7 +343,7 @@ copyFileSync(join(OUT, 'assets/js/main.js'), join(OUT, `assets/js/main.${JS_HASH
 copyFileSync(join(OUT, 'assets/js/scholar.js'), join(OUT, `assets/js/scholar.${SZ_HASH}.js`));
 
 // form config for the browser
-write(join(OUT, 'config.js'), `window.GMS=${JSON.stringify({ em: Buffer.from(C.email.split('').reverse().join('')).toString('base64'), endpoint: C.web3formsKey ? 'https://api.web3forms.com/submit' : (C.formEndpoint || ''), w3k: C.web3formsKey || '' })};`);
+write(join(OUT, 'config.js'), `window.GMS=${JSON.stringify({ em: Buffer.from(C.email.split('').reverse().join('')).toString('base64'), endpoint: C.web3formsKey ? 'https://api.web3forms.com/submit' : (C.formEndpoint || ''), w3k: C.web3formsKey || '', ga: C.ga4Id || '' })};`);
 
 // sitemap (with image entries)
 const indexable = pages.filter((p) => !p.noindex).sort((a, b) => (b.priority || 0.5) - (a.priority || 0.5));
