@@ -158,39 +158,46 @@
   };
 
   const demoBar = DEMO ? `<div class="pt-demo">🧪 <strong>Demo mode.</strong> ${ROLE === 'teacher' ? 'Sample data saved only on this device.' : 'Try the code <b>DEMO-KIDS-2026</b>.'}</div>` : '';
-  const sessionCard = (x, opts = {}) => `
+  const sessionCard = (x, opts = {}) => {
+    const d = parseD(x.session_date || x.date);
+    return `
     <article class="pt-sess${x.shared === false ? ' is-private' : ''}">
-      <header><div><strong>${fmtD(x.session_date || x.date, { weekday: 'long', month: 'long', day: 'numeric' })}</strong>
-        <span>${x.minutes} min · ${x.format === 'online' ? '💻 Online' : '🏠 In person'}${x.shared === false ? ' · 🔒 Private note' : ''}</span></div>
-        ${x.mood ? `<span class="pt-mood" title="${esc((MOODS.find((m) => m[0] === x.mood) || [, ''])[1])}">${x.mood}</span>` : ''}</header>
-      ${opts.who ? `<p class="pt-who">${opts.who}</p>` : ''}
-      ${(x.skills || []).length ? `<ul class="pt-chips">${x.skills.map((k) => `<li class="lv${k.l}"><span>${LEVELS[k.l].e}</span>${esc(k.k)}</li>`).join('')}</ul>` : ''}
-      ${x.notes ? `<p class="pt-notes">${nl(x.notes)}</p>` : ''}
-      ${x.home_tip ? `<p class="pt-tip"><b>🏡 Try at home:</b> ${esc(x.home_tip)}</p>` : ''}
-      ${opts.actions || ''}
+      <div class="pt-date" aria-hidden="true"><span>${d.toLocaleDateString(undefined, { month: 'short' })}</span><b>${d.getDate()}</b><em>${d.toLocaleDateString(undefined, { weekday: 'short' })}</em></div>
+      <div class="pt-sess-b">
+        <p class="pt-meta"><span class="sr-only">${fmtD(x.session_date || x.date, { weekday: 'long', month: 'long', day: 'numeric' })} · </span>${x.minutes} min <i>•</i> ${x.format === 'online' ? '💻 Online' : '🏠 In person'}${x.shared === false ? ' <i>•</i> 🔒 Private' : ''}</p>
+        ${x.mood ? `<span class="pt-sticker" title="${esc((MOODS.find((m) => m[0] === x.mood) || [, ''])[1])}">${x.mood}</span>` : ''}
+        ${opts.who ? `<p class="pt-who">${opts.who}</p>` : ''}
+        ${(x.skills || []).length ? `<ul class="pt-chips">${x.skills.map((k) => `<li class="lv${k.l}"><span>${LEVELS[k.l].e}</span>${esc(k.k)}</li>`).join('')}</ul>` : ''}
+        ${x.notes ? `<p class="pt-notes">${nl(x.notes)}</p>` : ''}
+        ${x.home_tip ? `<p class="pt-tip"><b>Try at home</b>${esc(x.home_tip)}</p>` : ''}
+        ${opts.actions || ''}
+      </div>
     </article>`;
+  };
+  const KIDC = ['#fde3cf', '#d9f0e2', '#e4ddf6', '#fff0c2', '#d8e9fa', '#fbdde4'];
+  const kidColor = (id) => KIDC[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % KIDC.length];
+  const ring = (pct, label) => { const c = 2 * Math.PI * 26; return `<svg class="pt-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="bg"/><circle cx="32" cy="32" r="26" class="fg" stroke-dasharray="${(pct / 100) * c} ${c}"/><text x="32" y="37" text-anchor="middle">${label}</text></svg>`; };
   const legend = `<p class="pt-legend"><span>🌱 Learning</span><span>👍 Getting there</span><span>⭐ Mastered</span></p>`;
   const progressBlock = (sessions) => {
     const p = progress(sessions); if (!p.length) return '<p class="pt-empty">Progress will appear here after the first session.</p>';
     const by = {}; p.forEach((k) => { (by[k.s] = by[k.s] || []).push(k); });
-    return Object.entries(by).map(([s, ks]) => {
-      const m = ks.filter((k) => k.l === 3).length;
-      return `<div class="pt-prog"><div class="pt-prog-h"><strong>${SUBJ_ICON[s] || ''} ${esc(s)}</strong><span>${m} of ${ks.length} mastered</span></div>
-        <i class="pt-bar"><b style="width:${Math.round((ks.reduce((a, k) => a + k.l, 0) / (ks.length * 3)) * 100)}%"></b></i>
+    return `<div class="pt-progs">${Object.entries(by).map(([s, ks]) => {
+      const m = ks.filter((k) => k.l === 3).length; const pct = Math.round((ks.reduce((a, k) => a + k.l, 0) / (ks.length * 3)) * 100);
+      return `<div class="pt-prog pt-prog-${s.toLowerCase()}"><div class="pt-prog-h">${ring(pct, `${pct}%`)}<div><strong>${SUBJ_ICON[s] || ''} ${esc(s)}</strong><span>${m} of ${ks.length} skill${ks.length === 1 ? '' : 's'} mastered</span></div></div>
         <ul class="pt-chips">${ks.sort((a, b) => b.l - a.l).map((k) => `<li class="lv${k.l}"><span>${LEVELS[k.l].e}</span>${esc(k.k)}</li>`).join('')}</ul></div>`;
-    }).join('') + legend;
+    }).join('')}</div>${legend}`;
   };
   const reportHTML = (st, sessions, mk, familyName) => {
     const r = report(sessions, mk);
     return `<div class="pt-report" id="pt-print">
-      <header class="pt-rep-h"><div><p class="pt-kicker">Monthly progress report</p><h2>${esc(st.first_name)} · ${monthName(mk)}</h2><p>${GRADES[st.grade] || ''}${familyName ? ` · ${esc(familyName)}` : ''}</p></div><span class="pt-rep-ava">${st.avatar}</span></header>
+      <header class="pt-rep-h"><p class="pt-rep-brand">Gifted Minds Scholars</p><p class="pt-kicker">Monthly progress report</p><h2>${esc(st.first_name)}</h2><p class="pt-rep-sub">${monthName(mk)} · ${GRADES[st.grade] || ''}${familyName ? ` · ${esc(familyName)}` : ''}</p><span class="pt-seal" aria-hidden="true"><span>${st.avatar}</span></span></header>
       <div class="pt-stats"><div><b>${r.count}</b><span>Sessions</span></div><div><b>${hours(r.minutes)}</b><span>Hours</span></div><div><b>${r.mastered.length}</b><span>Skills mastered</span></div></div>
       ${r.mastered.length ? `<h3>⭐ Mastered this month</h3><ul class="pt-chips">${r.mastered.map((m) => `<li class="lv3">${esc(m)}</li>`).join('')}</ul>` : ''}
       ${Object.keys(r.practiced).length ? `<h3>What we worked on</h3><div class="pt-rep-grid">${Object.entries(r.practiced).map(([s, set]) => `<div><strong>${SUBJ_ICON[s] || ''} ${esc(s)}</strong><p>${[...set].map(esc).join(', ')}</p></div>`).join('')}</div>` : '<p class="pt-empty">No sessions logged this month yet.</p>'}
       ${r.notes.length ? `<h3>Notes from Mrs. Bonnick</h3>${r.notes.map((x) => `<blockquote><span>${fmtD(x.session_date || x.date)}</span>${nl(x.notes)}</blockquote>`).join('')}` : ''}
       ${r.tips.length ? `<h3>🏡 Keep practicing at home</h3><ul class="pt-list">${r.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${r.all.length ? `<h3>Overall progress</h3>${progressBlock(sessions.filter((x) => monthKey(x.session_date || x.date) <= mk))}` : ''}
-      <footer class="pt-rep-f">Gifted Minds Scholars · Loganville, GA · giftedmindsscholars.com<br><em>“Every scholar is valued. Every achievement counts.”</em></footer>
+      <footer class="pt-rep-f"><div class="pt-sig"><span>Mrs. Wendy Bonnick</span><em>Founder &amp; Educator</em></div><p><em>“Every scholar is valued. Every achievement counts.”</em><br>Gifted Minds Scholars · Loganville, GA · giftedmindsscholars.com</p></footer>
     </div>`;
   };
   const monthsOf = (sessions) => { const s = new Set(sessions.map((x) => monthKey(x.session_date || x.date))); s.add(monthKey(iso())); return [...s].sort().reverse(); };
@@ -204,16 +211,17 @@
     const fmtCode = (v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12).replace(/(.{4})(?=.)/g, '$1-');
     const login = (err) => {
       app.innerHTML = `${demoBar}
-        <form class="pt-card pt-login" novalidate>
-          <span class="pt-login-ico">🔑</span>
-          <h2>Family Portal</h2>
-          <p class="pt-sub">Enter the private family code from Mrs. Bonnick to see your child’s session notes and progress.</p>
+        <form class="pt-login" novalidate>
+          <div class="pt-login-top"><span class="pt-login-ico">🔑</span><p class="pt-kicker">Gifted Minds Scholars</p><h2>Family Portal</h2><p>Session notes, progress and monthly reports for your scholar.</p></div>
+          <div class="pt-login-b">
+          <p class="pt-sub">Enter the private family code Mrs. Bonnick sent you.</p>
           <label class="pt-label" for="pt-code">Family code</label>
           <input class="pt-input pt-code" id="pt-code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="XXXX-XXXX-XXXX" maxlength="14" required>
           <label class="pt-check"><input type="checkbox" id="pt-remember" checked> Remember on this device</label>
           <p class="pt-error" ${err ? '' : 'hidden'} role="alert">${esc(err || '')}</p>
           <button class="btn btn-gold pt-full" type="submit">Open my portal</button>
           <p class="pt-help">Don’t have a code? <a href="/contact/">Contact Mrs. Bonnick</a> and she’ll send one.</p>
+          </div>
         </form>`;
       const inp = $('#pt-code'); inp.focus();
       inp.addEventListener('input', () => { const p = inp.selectionStart; const before = inp.value.length; inp.value = fmtCode(inp.value); inp.setSelectionRange(p + inp.value.length - before, p + inp.value.length - before); });
@@ -230,7 +238,7 @@
       if (!data.students.length) { app.innerHTML = `${demoBar}<div class="pt-card pt-center"><h2>Welcome, ${esc(data.family)}!</h2><p class="pt-sub">Your portal is ready. Session notes will appear here after your child’s first session.</p><button class="pt-link" data-out>Sign out</button></div>`; return; }
       const st = data.students[active]; const ss = st.sessions || [];
       const thisM = report(ss, monthKey(iso()));
-      const tabs = data.students.length > 1 ? `<div class="pt-tabs" role="tablist">${data.students.map((s, i) => `<button role="tab" aria-selected="${i === active}" class="${i === active ? 'on' : ''}" data-kid="${i}"><span>${s.avatar}</span>${esc(s.first_name)}</button>`).join('')}</div>` : '';
+      const tabs = data.students.length > 1 ? `<div class="pt-tabs" role="tablist" aria-label="Choose a child">${data.students.map((s, i) => `<button role="tab" aria-selected="${i === active}" class="${i === active ? 'on' : ''}" data-kid="${i}" style="--kc:${kidColor(s.id)}"><span>${s.avatar}</span>${esc(s.first_name)}</button>`).join('')}</div>` : '';
       if (view === 'report') {
         const months = monthsOf(ss); mk = mk || months[0];
         app.innerHTML = `${demoBar}<div class="pt-top"><button class="pt-back" data-v="home" aria-label="Back">←</button><h2>Monthly report</h2><button class="btn btn-navy btn-sm" data-print>🖨️ Print / Save PDF</button></div>
@@ -240,9 +248,8 @@
       }
       const latest = ss[0];
       app.innerHTML = `${demoBar}
-        <div class="pt-hello"><div><p class="pt-kicker">Family Portal</p><h2>Welcome, ${esc(data.family)}!</h2></div><button class="pt-link" data-out>Sign out</button></div>
-        ${tabs}
-        <section class="pt-kid">
+        <header class="pt-hero"><div class="pt-hero-row"><div><p class="pt-kicker">Family Portal</p><h2>Welcome, ${esc(data.family)}!</h2></div><button class="pt-out" data-out>Sign out</button></div>${tabs}</header>
+        <section class="pt-kid" style="--kc:${kidColor(st.id)}">
           <div class="pt-kid-h"><span class="pt-ava">${st.avatar}</span><div><h3>${esc(st.first_name)}</h3><p>${GRADES[st.grade] || ''}</p></div></div>
           <div class="pt-stats"><div><b>${thisM.count}</b><span>Sessions this month</span></div><div><b>${hours(thisM.minutes)}</b><span>Hours this month</span></div><div><b>${progress(ss).filter((k) => k.l === 3).length}</b><span>Skills mastered</span></div></div>
           ${st.goals ? `<p class="pt-goals"><b>🎯 Goals:</b> ${esc(st.goals)}</p>` : ''}
@@ -280,15 +287,17 @@
 
   const loginView = (msg) => {
     app.innerHTML = `${demoBar}
-      <form class="pt-card pt-login" novalidate>
-        <span class="pt-login-ico">🍎</span><h2>Teacher sign in</h2>
-        <p class="pt-sub">For Mrs. Bonnick only. Families use the <a href="/parents/">Family Portal</a>.</p>
+      <form class="pt-login" novalidate>
+        <div class="pt-login-top"><span class="pt-login-ico">🍎</span><p class="pt-kicker">Gifted Minds Scholars</p><h2>Teacher sign in</h2><p>For Mrs. Bonnick only.</p></div>
+        <div class="pt-login-b">
+        <p class="pt-sub">Families use the <a href="/parents/">Family Portal</a> instead.</p>
         ${DEMO ? '<p class="pt-sub"><b>Demo:</b> any email and password will work.</p>' : ''}
         <label class="pt-label" for="pt-email">Email</label><input class="pt-input" id="pt-email" type="email" autocomplete="username" required>
         <label class="pt-label" for="pt-pw">Password</label><div class="pt-pw"><input class="pt-input" id="pt-pw" type="password" autocomplete="current-password" required><button type="button" class="pt-eye" data-eye aria-label="Show password">👁️</button></div>
         <p class="pt-error" ${msg ? '' : 'hidden'} role="alert">${esc(msg || '')}</p>
         <button class="btn btn-gold pt-full" type="submit">Sign in</button>
         <p class="pt-help">Forgot your password? Ask your web designer to reset it.</p>
+        </div>
       </form>`;
     $('[data-eye]').addEventListener('click', () => { const p = $('#pt-pw'); p.type = p.type === 'password' ? 'text' : 'password'; });
     $('form').addEventListener('submit', async (e) => {
@@ -306,10 +315,10 @@
     const hr = now.getHours(); const hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const mm = sinceM.filter((x) => x.session_date >= monthStart);
     app.innerHTML = `${demoBar}
-      <div class="pt-hello"><div><p class="pt-kicker">${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p><h2>${hi}, Mrs. Bonnick!</h2></div><button class="pt-link" data-out>Sign out</button></div>
-      <div class="pt-stats"><div><b>${kids.length}</b><span>Scholars</span></div><div><b>${sinceM.filter((x) => x.session_date >= weekStart).length}</b><span>Sessions this week</span></div><div><b>${hours(mm.reduce((a, x) => a + x.minutes, 0))}</b><span>Hours this month</span></div></div>
+      <header class="pt-hero"><div class="pt-hero-row"><div><p class="pt-kicker">${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p><h2>${hi}, Mrs. Bonnick!</h2></div><button class="pt-out" data-out>Sign out</button></div>
+      <div class="pt-stats pt-stats-hero"><div><b>${kids.length}</b><span>Scholars</span></div><div><b>${sinceM.filter((x) => x.session_date >= weekStart).length}</b><span>Sessions this week</span></div><div><b>${hours(mm.reduce((a, x) => a + x.minutes, 0))}</b><span>Hours this month</span></div></div></header>
       <h3 class="pt-h3">Log a session</h3>
-      ${kids.length ? `<div class="pt-kids">${kids.map((s) => `<a class="pt-kidbtn" href="#/log/${s.id}"><span>${s.avatar}</span><strong>${esc(s.first_name)}</strong><em>${GRADES[s.grade]}</em></a>`).join('')}</div>` : `<div class="pt-card pt-center"><p class="pt-sub">Add your first family to start logging sessions.</p><a class="btn btn-gold" href="#/family/new">＋ Add a family</a></div>`}
+      ${kids.length ? `<div class="pt-kids">${kids.map((s) => `<a class="pt-kidbtn" href="#/log/${s.id}" style="--kc:${kidColor(s.id)}"><span>${s.avatar}</span><strong>${esc(s.first_name)}</strong><em>${GRADES[s.grade]}</em><i>＋ Log</i></a>`).join('')}</div>` : `<div class="pt-card pt-center"><p class="pt-sub">Add your first family to start logging sessions.</p><a class="btn btn-gold" href="#/family/new">＋ Add a family</a></div>`}
       <div class="pt-actions2"><a class="btn btn-navy" href="#/families">👨‍👩‍👧 Families &amp; codes</a><a class="btn btn-ghost" href="#/family/new">＋ New family</a></div>
       <h3 class="pt-h3">Recent sessions</h3>
       ${recent.length ? recent.map((x) => sessionCard(x, { who: x.students ? `<a href="#/student/${x.student_id}">${x.students.avatar} ${esc(x.students.first_name)}</a>` : '' })).join('') : '<p class="pt-empty pt-card">Sessions you log will show up here.</p>'}`;
@@ -327,7 +336,7 @@
     const saveDraft = () => { if (!sessionId) { const { _draft, ...d } = x; store.set(`gms-draft-${st.id}`, d); } };
     app.innerHTML = `${top(`${sessionId ? 'Edit' : 'Log'} session`, `#/student/${st.id}`)}
       <form class="pt-form" novalidate>
-        <div class="pt-kid-h pt-card"><span class="pt-ava">${st.avatar}</span><div><h3>${esc(st.first_name)}</h3><p>${GRADES[st.grade]} · ${esc(st.family.name)}</p></div></div>
+        <div class="pt-kid-h pt-card pt-kid-mini" style="--kc:${kidColor(st.id)}"><span class="pt-ava">${st.avatar}</span><div><h3>${esc(st.first_name)}</h3><p>${GRADES[st.grade]} · ${esc(st.family.name)}</p></div></div>
         ${x._draft ? '<p class="pt-note">📝 We kept your unsaved notes from last time.</p>' : ''}
         <div class="pt-row">
           <label class="pt-fld"><span class="pt-label">Date</span><input class="pt-input" type="date" name="date" value="${x.session_date}" max="${iso()}"></label>
@@ -390,7 +399,7 @@
     const st = findStudent(id); if (!st) return go('#/home');
     const ss = await api.sessions(st.id);
     app.innerHTML = `${top(esc(st.first_name), '#/home', `<a class="btn btn-gold btn-sm" href="#/log/${st.id}">＋ Log</a>`)}
-      <section class="pt-kid">
+      <section class="pt-kid" style="--kc:${kidColor(st.id)}">
         <div class="pt-kid-h"><span class="pt-ava">${st.avatar}</span><div><h3>${esc(st.first_name)}</h3><p>${GRADES[st.grade]} · <a href="#/family/${st.family.id}">${esc(st.family.name)}</a></p></div></div>
         <div class="pt-stats"><div><b>${ss.length}</b><span>Sessions</span></div><div><b>${hours(ss.reduce((a, x) => a + x.minutes, 0))}</b><span>Total hours</span></div><div><b>${progress(ss).filter((k) => k.l === 3).length}</b><span>Mastered</span></div></div>
         ${st.goals ? `<p class="pt-goals"><b>🎯 Goals:</b> ${esc(st.goals)}</p>` : ''}
