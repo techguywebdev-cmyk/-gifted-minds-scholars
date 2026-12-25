@@ -52,6 +52,9 @@
       "label": "3:30 PM – 7:30 PM"
     }
   ],
+  "supabaseUrl": "",
+  "supabaseKey": "",
+  "_supabaseHelp": "Family Portal database (Supabase project URL + publishable/anon key). Leave empty to run the portal in demo mode.",
   "web3formsKey": "",
   "_web3formsKeyHelp": "Paste the Web3Forms access key here (created at web3forms.com with the email that should receive inquiries). When set, the enrollment form sends inquiries straight to that inbox and the visitor never sees an email address.",
   "formEndpoint": "",
